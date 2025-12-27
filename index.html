@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>متجر النخبة مودرن | 2025</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;500;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div id="toast-container"></div>
+
+    <div class="top-bar">
+        <div class="sync-status">
+            <i class="fas fa-sync-alt fa-spin" id="sync-icon"></i> 
+            تحديث تلقائي: <span id="sync-timer">5</span>ث
+        </div>
+        <div class="search-wrapper">
+            <i class="fas fa-search"></i>
+            <input type="text" id="main-search" placeholder="ابحث عن منتج..." onkeyup="searchProducts()">
+        </div>
+    </div>
+
+    <header>
+        <div class="logo">
+            <i class="fas fa-cube"></i> النخبة<span>PRO</span>
+        </div>
+        <nav>
+            <ul class="nav-links">
+                <li><a href="#" onclick="switchTab('store')" class="active-link" id="btn-store"><i class="fas fa-store"></i> المتجر</a></li>
+                <li id="seller-menu-item" class="hidden"><a href="#" onclick="switchTab('seller')"><i class="fas fa-chart-line"></i> لوحة التحكم</a></li>
+                <li><a href="#" onclick="switchTab('cart')" class="cart-btn-wrapper">
+                    <i class="fas fa-shopping-bag"></i>
+                    <span id="cart-badge">0</span>
+                </a></li>
+                <li id="login-menu-item"><a href="#" onclick="openModal('login-modal')" class="btn-login">دخول</a></li>
+                <li id="logout-menu-item" class="hidden"><a href="#" onclick="logout()" class="btn-logout">خروج</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <section id="store-section" class="tab-content fade-in">
+            <div class="hero-section">
+                <h1>اكتشف أحدث العروض</h1>
+                <p>منتجات حصرية بجودة عالية وتوصيل سريع</p>
+            </div>
+            <div id="products-grid" class="products-grid"></div>
+        </section>
+
+        <section id="seller-section" class="tab-content hidden fade-in">
+            <div class="dashboard-container">
+                <div class="panel-header">
+                    <h2><i class="fas fa-plus-circle"></i> إضافة منتج جديد</h2>
+                </div>
+                <div class="panel-body">
+                    <div class="upload-zone">
+                        <input type="file" id="prod-image" accept="image/*" hidden onchange="previewImage(this)">
+                        <label for="prod-image" id="img-preview-area">
+                            <i class="fas fa-cloud-upload-alt fa-3x"></i>
+                            <p>اضغط لرفع صورة المنتج</p>
+                        </label>
+                    </div>
+                    <div class="inputs-grid">
+                        <div class="input-group">
+                            <label>اسم المنتج</label>
+                            <input type="text" id="prod-name" placeholder="مثلاً: ساعة آبل">
+                        </div>
+                        <div class="input-group">
+                            <label>السعر ($)</label>
+                            <input type="number" id="prod-price" placeholder="0.00">
+                        </div>
+                    </div>
+                    <button class="btn-gradient" onclick="addNewProductToStore()">نشر المنتج الآن</button>
+                </div>
+            </div>
+        </section>
+
+        <section id="cart-section" class="tab-content hidden fade-in">
+            <div class="checkout-layout">
+                <div class="cart-list-container">
+                    <h3><i class="fas fa-shopping-cart"></i> سلة مشترياتك</h3>
+                    <div id="cart-display-list" class="scrollable-list">
+                        </div>
+                </div>
+
+                <div class="payment-summary-card">
+                    <h3>تفاصيل الدفع</h3>
+                    <div class="summary-row">
+                        <span>المجموع الفرعي</span>
+                        <span id="sub-total">0 $</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>الضريبة (0%)</span>
+                        <span>0 $</span>
+                    </div>
+                    <div class="divider"></div>
+                    <div class="summary-row total">
+                        <span>الإجمالي</span>
+                        <span id="total-price">0 $</span>
+                    </div>
+
+                    <div class="payment-selector">
+                        <label class="pay-option" onclick="setPayment('card')">
+                            <input type="radio" name="pay" id="radio-card">
+                            <div class="pay-content">
+                                <i class="fab fa-cc-visa"></i>
+                                <span>بطاقة</span>
+                            </div>
+                        </label>
+                        <label class="pay-option" onclick="setPayment('cash')">
+                            <input type="radio" name="pay" id="radio-cash">
+                            <div class="pay-content">
+                                <i class="fas fa-money-bill-wave"></i>
+                                <span>كاش</span>
+                            </div>
+                        </label>
+                    </div>
+
+                    <div id="form-card" class="payment-inputs hidden">
+                        <input type="text" id="c-num" placeholder="رقم البطاقة (16 خانة)" maxlength="16">
+                        <div class="row">
+                            <input type="text" id="c-date" placeholder="MM/YY" maxlength="5">
+                            <input type="text" id="c-cvv" placeholder="CVV" maxlength="3">
+                        </div>
+                    </div>
+
+                    <div id="form-cash" class="payment-inputs hidden">
+                        <input type="text" id="u-name" placeholder="الاسم الكامل">
+                        <input type="tel" id="u-phone" placeholder="رقم الجوال">
+                        <textarea id="u-addr" rows="2" placeholder="العنوان بالتفصيل"></textarea>
+                    </div>
+
+                    <button class="btn-checkout" onclick="confirmPurchase()">
+                        تأكيد الطلب <i class="fas fa-arrow-left"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <div id="login-modal" class="modal-overlay hidden">
+        <div class="modal-box zoom-in">
+            <span class="close-btn" onclick="closeModal('login-modal')">&times;</span>
+            <div class="modal-header">
+                <h3>تسجيل دخول الإدارة</h3>
+                <p>للمالك والمشرفين فقط</p>
+            </div>
+            <div class="modal-body">
+                <input type="email" id="login-email" placeholder="البريد الإلكتروني (admin@gmail.adm)">
+                <button class="btn-gradient full-width" onclick="login()">دخول</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
